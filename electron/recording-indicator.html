@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: transparent;
+    overflow: hidden;
+    user-select: none;
+    -webkit-app-region: no-drag;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 15, 15, 0.93);
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    border-radius: 9999px;
+    padding: 7px 14px;
+    color: #f1f1f1;
+    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+    font-size: 12px;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ef4444;
+    flex-shrink: 0;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .key {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 11px;
+    color: #fbbf24;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+    50%       { opacity: 0.5; box-shadow: 0 0 0 4px rgba(239,68,68,0); }
+  }
+</style>
+</head>
+<body>
+  <div class="badge">
+    <span class="dot"></span>
+    Recording &nbsp;·&nbsp; Press <span class="key">F9</span> to stop
+  </div>
+</body>
+</html>

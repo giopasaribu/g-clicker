@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.35);
+    cursor: crosshair;
+    user-select: none;
+    overflow: hidden;
+  }
+  #hint {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(255,255,255,0.85);
+    font-family: system-ui, sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    pointer-events: none;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    letter-spacing: 0.02em;
+  }
+  #coords {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.6);
+    font-family: monospace;
+    font-size: 13px;
+    pointer-events: none;
+  }
+  /* crosshair lines following mouse */
+  #hline, #vline {
+    position: fixed;
+    background: rgba(255,255,255,0.3);
+    pointer-events: none;
+  }
+  #hline { left: 0; right: 0; height: 1px; }
+  #vline { top: 0; bottom: 0; width: 1px; }
+</style>
+</head>
+<body>
+<div id="hline"></div>
+<div id="vline"></div>
+<div id="hint">Click anywhere to capture coordinates — Press Esc to cancel</div>
+<div id="coords"></div>
+
+<script>
+  const { ipcRenderer } = require('electron');
+  const hline = document.getElementById('hline');
+  const vline = document.getElementById('vline');
+  const coordsEl = document.getElementById('coords');
+
+  document.addEventListener('mousemove', (e) => {
+    hline.style.top = e.clientY + 'px';
+    vline.style.left = e.clientX + 'px';
+    coordsEl.textContent = `X: ${e.screenX}  Y: ${e.screenY}`;
+  });
+
+  document.addEventListener('click', (e) => {
+    ipcRenderer.send('overlay:pick', { x: e.screenX, y: e.screenY });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') ipcRenderer.send('overlay:cancel');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.35);
+    cursor: crosshair;
+    user-select: none;
+    overflow: hidden;
+  }
+  #hint {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.85);
+    font-family: system-ui, sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    pointer-events: none;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    white-space: nowrap;
+  }
+  #rect {
+    position: fixed;
+    border: 2px solid #3b82f6;
+    background: rgba(59, 130, 246, 0.12);
+    pointer-events: none;
+    display: none;
+  }
+  #size-label {
+    position: fixed;
+    color: #93c5fd;
+    font-family: monospace;
+    font-size: 12px;
+    pointer-events: none;
+    display: none;
+    background: rgba(0,0,0,0.65);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<div id="hint">Click and drag to define search region &mdash; Press Esc to cancel</div>
+<div id="rect"></div>
+<div id="size-label"></div>
+
+<script>
+  const { ipcRenderer } = require('electron');
+  const rectEl  = document.getElementById('rect');
+  const sizeEl  = document.getElementById('size-label');
+
+  let startX = 0, startY = 0, dragging = false;
+
+  document.addEventListener('mousedown', (e) => {
+    startX = e.clientX;
+    startY = e.clientY;
+    dragging = true;
+    rectEl.style.display = 'block';
+    rectEl.style.left   = startX + 'px';
+    rectEl.style.top    = startY + 'px';
+    rectEl.style.width  = '0';
+    rectEl.style.height = '0';
+    sizeEl.style.display = 'block';
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    const left = Math.min(startX, e.clientX);
+    const top  = Math.min(startY, e.clientY);
+    const w    = Math.abs(e.clientX - startX);
+    const h    = Math.abs(e.clientY - startY);
+    rectEl.style.left   = left + 'px';
+    rectEl.style.top    = top  + 'px';
+    rectEl.style.width  = w + 'px';
+    rectEl.style.height = h + 'px';
+    sizeEl.style.left = (e.clientX + 14) + 'px';
+    sizeEl.style.top  = (e.clientY + 10) + 'px';
+    sizeEl.textContent = w + ' × ' + h;
+  });
+
+  document.addEventListener('mouseup', (e) => {
+    if (!dragging) return;
+    dragging = false;
+    const w = Math.abs(e.screenX - (startX + (e.screenX - e.clientX)));
+    const h = Math.abs(e.screenY - (startY + (e.screenY - e.clientY)));
+    // screenX of startX: startX is clientX when window is at 0,0
+    const sx = Math.min(e.screenX, startX + (e.screenX - e.clientX));
+    const sy = Math.min(e.screenY, startY + (e.screenY - e.clientY));
+    if (w < 5 || h < 5) { rectEl.style.display = 'none'; return; }
+    ipcRenderer.send('region:pick-result', { x: sx, y: sy, w: Math.abs(e.screenX - (startX + (e.screenX - e.clientX))), h: Math.abs(e.screenY - (startY + (e.screenY - e.clientY))) });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') ipcRenderer.send('region:cancel');
+  });
+</script>
+</body>
+</html>

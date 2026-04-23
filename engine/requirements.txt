@@ -1,0 +1,21 @@
+# Core vision
+opencv-python>=4.9.0
+Pillow>=10.0.0
+numpy>=1.26.0
+
+# Screen capture
+mss>=9.0.1
+
+# Input simulation (Windows)
+pyautogui>=0.9.54
+pywin32>=306
+
+# Macro recording
+pynput>=1.7.6
+psutil>=5.9.0
+
+# Text search via Windows Accessibility API
+pywinauto>=0.6.8
+
+# IPC with Electron
+# (stdio-based: messages over stdout/stdin as JSON lines)

@@ -1,0 +1,61 @@
+{
+  "name": "g-clicker",
+  "version": "0.1.0",
+  "description": "Smart Windows desktop macro application with AI/OCR screen detection",
+  "main": "dist/electron/main.js",
+  "scripts": {
+    "dev": "concurrently -n NEXT,TSC,ELECTRON -c cyan,blue,yellow \"npm run dev:renderer\" \"npm run dev:tsc\" \"npm run dev:electron\"",
+    "dev:renderer": "npm --prefix renderer run dev",
+    "dev:tsc": "tsc -p tsconfig.electron.json --watch",
+    "dev:electron": "wait-on dist/electron/main.js http://localhost:3000 && cross-env NODE_ENV=development electron .",
+    "build": "npm run build:renderer && npm run build:electron",
+    "build:renderer": "cross-env ELECTRON_BUILD=1 npm --prefix renderer run build",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "dist": "npm run build && electron-builder",
+    "lint": "npm --prefix renderer run lint"
+  },
+  "devDependencies": {
+    "@types/sql.js": "^1.4.9",
+    "@types/node": "^22.0.0",
+    "concurrently": "^9.1.0",
+    "cross-env": "^7.0.3",
+    "electron": "^36.0.0",
+    "electron-builder": "^25.0.0",
+    "typescript": "^5.7.0",
+    "wait-on": "^8.0.1"
+  },
+  "dependencies": {
+    "sql.js": "^1.12.0",
+    "drizzle-orm": "^0.39.0",
+    "uuid": "^11.0.0"
+  },
+  "build": {
+    "appId": "com.gclicker.app",
+    "productName": "g-clicker",
+    "asar": true,
+    "directories": {
+      "output": "dist-build"
+    },
+    "files": [
+      "dist/**/*",
+      "renderer/out/**/*",
+      "engine/**/*",
+      "assets/**/*",
+      "node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "engine",
+        "to": "engine"
+      },
+      {
+        "from": "assets",
+        "to": "assets"
+      }
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "assets/icon.ico"
+    }
+  }
+}
